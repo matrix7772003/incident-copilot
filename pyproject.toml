@@ -1,0 +1,17 @@
+[project]
+name = "incident-copilot"
+version = "0.0.1"
+description = "SRE reference stack with SLO burn-rate alerting and AI-assisted incident triage"
+readme = "README.md"
+requires-python = ">=3.12"
+authors = [{ name = "Anderson So" }]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
