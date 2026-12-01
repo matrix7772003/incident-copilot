@@ -1,0 +1,11 @@
+{
+  "status": "success",
+  "data": {
+    "resultType": "vector",
+    "result": [
+      {"metric": {"http_route": "/health", "http_response_status_code": "503"}, "value": [1764551400.123, "0.01"]},
+      {"metric": {"http_route": "/checkout", "http_response_status_code": "500"}, "value": [1764551400.123, "4.25"]},
+      {"metric": {"http_route": "/cart", "http_response_status_code": "502"}, "value": [1764551400.123, "NaN-not-a-number"]}
+    ]
+  }
+}

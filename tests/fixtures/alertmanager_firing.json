@@ -1,0 +1,44 @@
+{
+  "version": "4",
+  "groupKey": "{}:{alertname=\"CheckoutApiHighErrorRate\"}",
+  "truncatedAlerts": 0,
+  "status": "firing",
+  "receiver": "triage",
+  "groupLabels": {"alertname": "CheckoutApiHighErrorRate"},
+  "commonLabels": {
+    "alertname": "CheckoutApiHighErrorRate",
+    "category": "availability",
+    "severity": "page",
+    "sloth_id": "checkout-api-requests-availability",
+    "sloth_service": "checkout-api",
+    "sloth_severity": "page",
+    "sloth_slo": "requests-availability"
+  },
+  "commonAnnotations": {
+    "summary": "checkout-api is spending its availability error budget too fast",
+    "runbook": "runbooks/checkout-api-availability.md"
+  },
+  "externalURL": "http://alertmanager:9093",
+  "alerts": [
+    {
+      "status": "firing",
+      "labels": {
+        "alertname": "CheckoutApiHighErrorRate",
+        "category": "availability",
+        "severity": "page",
+        "sloth_id": "checkout-api-requests-availability",
+        "sloth_service": "checkout-api",
+        "sloth_severity": "page",
+        "sloth_slo": "requests-availability"
+      },
+      "annotations": {
+        "summary": "checkout-api is spending its availability error budget too fast",
+        "runbook": "runbooks/checkout-api-availability.md"
+      },
+      "startsAt": "2026-12-01T01:10:00Z",
+      "endsAt": "0001-01-01T00:00:00Z",
+      "generatorURL": "http://prometheus:9090/graph?g0.expr=slo%3Asli_error%3Aratio_rate5m",
+      "fingerprint": "8a1f2c3d4e5f6a7b"
+    }
+  ]
+}
