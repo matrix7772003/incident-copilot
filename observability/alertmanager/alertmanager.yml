@@ -1,0 +1,13 @@
+# Every alert goes to the triage service, which posts the summary to chat.
+route:
+  receiver: triage
+  group_by: [alertname, sloth_severity]
+  group_wait: 10s
+  group_interval: 1m
+  repeat_interval: 1h
+
+receivers:
+  - name: triage
+    webhook_configs:
+      - url: http://triage:8080/alertmanager
+        send_resolved: true
