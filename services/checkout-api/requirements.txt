@@ -1,0 +1,7 @@
+# Runtime dependencies for checkout-api, pinned exactly. FastAPI, uvicorn and
+# prometheus-client match services/triage/requirements.txt.
+fastapi==0.165.0
+uvicorn==0.55.0
+prometheus-client==0.26.0
+opentelemetry-sdk==1.45.3
+opentelemetry-exporter-prometheus==0.66b3
