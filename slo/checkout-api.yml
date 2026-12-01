@@ -1,0 +1,64 @@
+# SLOs for checkout-api, in Sloth's default spec format (see docs/adr/0001).
+# Sloth generates the recording rules and multi-window burn-rate alerts from
+# this file (30-day window, Google SRE Workbook burn rates; see docs/adr/0002).
+#
+# Contract with the service: it exports the OpenTelemetry HTTP server duration
+# histogram as http_server_request_duration_seconds, scraped with
+# job="checkout-api", and that histogram must have a bucket boundary at 0.3 s
+# (not in the OpenTelemetry default buckets) for the latency SLI to be exact.
+version: "prometheus/v1"
+service: "checkout-api"
+labels:
+  owner: "platform"
+  repo: "incident-copilot"
+slos:
+  # 99.9% of requests must not return 5xx: 1 failure allowed per 1000 requests.
+  - name: "requests-availability"
+    objective: 99.9
+    description: "Share of checkout-api requests that do not return a 5xx status."
+    sli:
+      events:
+        error_query: >-
+          sum(rate(http_server_request_duration_seconds_count{job="checkout-api",http_response_status_code=~"5.."}[{{.window}}]))
+        total_query: >-
+          sum(rate(http_server_request_duration_seconds_count{job="checkout-api"}[{{.window}}]))
+    alerting:
+      name: CheckoutApiHighErrorRate
+      labels:
+        category: "availability"
+      annotations:
+        summary: "checkout-api is spending its availability error budget too fast"
+        runbook: "runbooks/checkout-api-availability.md"
+      page_alert:
+        labels:
+          severity: page
+      ticket_alert:
+        labels:
+          severity: ticket
+
+  # 99% of requests must finish in under 300 ms. Bad events are all requests
+  # minus those in the le="0.3" bucket.
+  - name: "requests-latency"
+    objective: 99
+    description: "Share of checkout-api requests served in under 300 ms."
+    sli:
+      events:
+        error_query: >-
+          sum(rate(http_server_request_duration_seconds_count{job="checkout-api"}[{{.window}}]))
+          -
+          sum(rate(http_server_request_duration_seconds_bucket{job="checkout-api",le="0.3"}[{{.window}}]))
+        total_query: >-
+          sum(rate(http_server_request_duration_seconds_count{job="checkout-api"}[{{.window}}]))
+    alerting:
+      name: CheckoutApiHighLatency
+      labels:
+        category: "latency"
+      annotations:
+        summary: "checkout-api is spending its latency error budget too fast"
+        runbook: "runbooks/checkout-api-latency.md"
+      page_alert:
+        labels:
+          severity: page
+      ticket_alert:
+        labels:
+          severity: ticket
