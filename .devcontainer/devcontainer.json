@@ -7,12 +7,13 @@
   "hostRequirements": {
     "cpus": 2
   },
-  "forwardPorts": [3000, 9090, 9093, 3100],
+  "forwardPorts": [3000, 9090, 9093, 3100, 8080],
   "portsAttributes": {
     "3000": { "label": "Grafana" },
     "9090": { "label": "Prometheus" },
     "9093": { "label": "Alertmanager" },
-    "3100": { "label": "Loki" }
+    "3100": { "label": "Loki" },
+    "8080": { "label": "Triage" }
   },
   "postCreateCommand": "make install"
 }
