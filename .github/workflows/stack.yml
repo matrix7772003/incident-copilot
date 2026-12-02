@@ -1,0 +1,27 @@
+name: Stack
+
+# Starts the whole demo stack on a GitHub runner, breaks it, and checks that the alert
+# fires and the triage summary is posted. See scripts/stack-smoke.sh.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: stack-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - name: Start the stack, break it, check the alert and the triage summary
+        run: ./scripts/stack-smoke.sh
+      - name: Stop the stack
+        if: always()
+        run: docker compose down -v
