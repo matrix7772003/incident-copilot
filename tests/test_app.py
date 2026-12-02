@@ -106,3 +106,14 @@ def test_metrics_exist_at_zero_before_any_alert(backends):
         'triage_model_tokens_total{kind="output"} 0.0',
     ):
         assert line in metrics
+
+
+def test_page_is_styled_and_labels_the_summary_source(backends):
+    with make_client(backends) as client:
+        client.post("/alertmanager", json=fixture("alertmanager_firing.json"))
+        page = client.get("/").text
+    assert "<style>" in page
+    assert "<span class='badge rule'>Rule-based</span>" in page
+    assert "<h2 class='page'>[PAGE] CheckoutApiHighErrorRate</h2>" in page
+    assert "Runbook: runbooks/checkout-api-availability.md" in page
+    assert page.count("<article>") == 1

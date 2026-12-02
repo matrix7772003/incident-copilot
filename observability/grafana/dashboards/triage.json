@@ -40,7 +40,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(increase(triage_alerts_total[1h]))",
+          "expr": "round(sum(increase(triage_alerts_total[1h])))",
           "legendFormat": "alerts",
           "datasource": {
             "type": "prometheus",
@@ -51,7 +51,7 @@
       "fieldConfig": {
         "defaults": {
           "unit": "none",
-          "decimals": 2,
+          "decimals": 0,
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -251,7 +251,20 @@
                 "value": 20
               }
             ]
-          }
+          },
+          "noValue": "no calls",
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "nan",
+                "result": {
+                  "text": "no calls",
+                  "index": 0
+                }
+              }
+            }
+          ]
         },
         "overrides": []
       },
@@ -312,7 +325,9 @@
                 "value": null
               }
             ]
-          }
+          },
+          "min": 0,
+          "decimals": 0
         },
         "overrides": []
       },
@@ -370,7 +385,9 @@
                 "value": null
               }
             ]
-          }
+          },
+          "min": 0,
+          "decimals": 0
         },
         "overrides": []
       },
@@ -428,7 +445,9 @@
                 "value": null
               }
             ]
-          }
+          },
+          "min": 0,
+          "decimals": 0
         },
         "overrides": []
       },

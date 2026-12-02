@@ -64,7 +64,8 @@ def create_app(
         else:
             response = await call_next(request)
 
-        if route_path != "/metrics":
+        # The scrape and the failure switch are not customer traffic: keep them out of the SLIs.
+        if route_path not in ("/metrics", "/_chaos"):
             elapsed = time.perf_counter() - started
             metrics.record(elapsed, route_path, request.method, response.status_code)
             if response.status_code >= 500 and msg == "request completed":

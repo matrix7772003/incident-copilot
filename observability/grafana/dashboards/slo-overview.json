@@ -26,7 +26,7 @@
       "id": 1,
       "type": "stat",
       "title": "Error budget left (30 days)",
-      "description": "Share of each SLO's 30-day error budget not yet spent. The error-budget policy acts at 50%, 25% and 0% left (docs/error-budget-policy.md).",
+      "description": "Share of each SLO's 30-day error budget not yet spent, floored at 0%. 0% means the budget is exhausted: the error-budget policy freezes features there (docs/error-budget-policy.md). On a fresh stack the window covers only the minutes since start.",
       "gridPos": {
         "h": 6,
         "w": 8,
@@ -40,7 +40,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "slo:period_error_budget_remaining:ratio{sloth_service=\"checkout-api\"}",
+          "expr": "clamp_min(slo:period_error_budget_remaining:ratio{sloth_service=\"checkout-api\"}, 0)",
           "legendFormat": "{{sloth_slo}}",
           "datasource": {
             "type": "prometheus",
@@ -68,7 +68,9 @@
                 "value": 0.5
               }
             ]
-          }
+          },
+          "min": 0,
+          "max": 1
         },
         "overrides": []
       },
@@ -252,7 +254,8 @@
             "showPoints": "never",
             "thresholdsStyle": {
               "mode": "line"
-            }
+            },
+            "axisSoftMax": 20
           },
           "thresholds": {
             "mode": "absolute",
@@ -270,7 +273,8 @@
                 "value": 14.4
               }
             ]
-          }
+          },
+          "min": 0
         },
         "overrides": []
       },
@@ -318,7 +322,8 @@
           "custom": {
             "lineWidth": 2,
             "fillOpacity": 10,
-            "showPoints": "never"
+            "showPoints": "never",
+            "axisSoftMax": 0.05
           },
           "thresholds": {
             "mode": "absolute",
@@ -328,7 +333,8 @@
                 "value": null
               }
             ]
-          }
+          },
+          "min": 0
         },
         "overrides": []
       },
@@ -451,7 +457,8 @@
                 "value": 0.3
               }
             ]
-          }
+          },
+          "min": 0
         },
         "overrides": []
       },

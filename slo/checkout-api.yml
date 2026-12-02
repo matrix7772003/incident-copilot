@@ -13,13 +13,17 @@ labels:
   repo: "incident-copilot"
 slos:
   # 99.9% of requests must not return 5xx: 1 failure allowed per 1000 requests.
+  # "or vector(0)": until the first 5xx there is no error series at all, and without
+  # it the SLO would show as missing instead of 0 errors. The brackets keep "or" from
+  # binding to the division Sloth wraps around this query.
   - name: "requests-availability"
     objective: 99.9
     description: "Share of checkout-api requests that do not return a 5xx status."
     sli:
       events:
         error_query: >-
-          sum(rate(http_server_request_duration_seconds_count{job="checkout-api",http_response_status_code=~"5.."}[{{.window}}]))
+          (sum(rate(http_server_request_duration_seconds_count{job="checkout-api",http_response_status_code=~"5.."}[{{.window}}]))
+          or vector(0))
         total_query: >-
           sum(rate(http_server_request_duration_seconds_count{job="checkout-api"}[{{.window}}]))
     alerting:

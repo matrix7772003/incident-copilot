@@ -19,7 +19,7 @@ def test_builds_summary_from_evidence(payload, runbooks):
     assert summary.source == "rule-based"
     assert summary.headline == alert.annotations["summary"]
     assert "requests-availability" in summary.impact
-    assert "Which routes?: http_route=/checkout = 4.25" in summary.evidence
+    assert "Which routes? http_route=/checkout = 4.25" in summary.evidence
     assert "Broken: query failed (boom)" in summary.evidence
     assert "log x2: timeout" in summary.evidence
     assert summary.next_checks == runbook.check_titles[:3]
@@ -55,3 +55,17 @@ def test_works_with_nothing_to_go_on(payload):
     assert summary.evidence == ["No evidence gathered: no runbook queries ran for this alert."]
     assert "No runbook" in summary.next_checks[0]
     assert summary.runbook == ""
+
+
+def test_unlabelled_results_show_just_the_value(payload):
+    metric = Query(language="promql", check="How bad, and is it still happening?", text="q")
+    labelled = Query(language="promql", check="Which routes", text="r")
+    evidence = Evidence(
+        results=[
+            QueryResult(query=metric, series=[({}, 0.09995)]),
+            QueryResult(query=labelled, series=[({"http_route": "/cart"}, 0.2)]),
+        ]
+    )
+    summary = fallback.build(payload.alerts[0], None, evidence, "no API key")
+    assert summary.evidence[0] == "How bad, and is it still happening? 0.09995"
+    assert summary.evidence[1] == "Which routes: http_route=/cart = 0.2"

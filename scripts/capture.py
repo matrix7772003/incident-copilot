@@ -57,7 +57,8 @@ def triage_posted() -> bool:
 
 
 def dashboard_url(uid: str) -> str:
-    return f"{GRAFANA}/d/{uid}/?orgId=1&kiosk&from=now-15m&to=now&refresh=off"
+    # 8 minutes: the stack is young, so a wider range is mostly empty.
+    return f"{GRAFANA}/d/{uid}/?orgId=1&kiosk&from=now-8m&to=now&refresh=off"
 
 
 def caption(path: Path, text: str) -> Image.Image:

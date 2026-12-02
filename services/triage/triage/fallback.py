@@ -8,7 +8,7 @@ from .summary import Summary
 
 def _format_labels(labels: dict[str, str]) -> str:
     interesting = {k: v for k, v in labels.items() if k not in ("__name__", "job", "instance")}
-    return ", ".join(f"{k}={v}" for k, v in sorted(interesting.items())) or "all"
+    return ", ".join(f"{k}={v}" for k, v in sorted(interesting.items()))
 
 
 def build(alert: Alert, runbook: Runbook | None, evidence: Evidence, reason: str) -> Summary:
@@ -23,9 +23,14 @@ def build(alert: Alert, runbook: Runbook | None, evidence: Evidence, reason: str
             items.append(f"{result.query.check}: no data")
         else:
             top = "; ".join(
-                f"{_format_labels(labels)} = {value:.4g}" for labels, value in result.series[:3]
+                f"{_format_labels(labels)} = {value:.4g}"
+                if _format_labels(labels)
+                else f"{value:.4g}"
+                for labels, value in result.series[:3]
             )
-            items.append(f"{result.query.check}: {top}")
+            # A check written as a question reads better without a colon after it.
+            separator = " " if result.query.check.endswith("?") else ": "
+            items.append(f"{result.query.check}{separator}{top}")
     for line, count in evidence.top_log_lines(3):
         items.append(f"log x{count}: {line[:200]}")
     if not items:

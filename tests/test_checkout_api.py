@@ -128,3 +128,23 @@ def test_chaos_rolls():
     assert chaos.delay_seconds() == 0.0
     chaos.reset()
     assert chaos.should_fail() is False
+
+
+def test_availability_errors_read_as_zero_before_the_first_5xx():
+    """Without "or vector(0)" the availability SLO has no data until something fails."""
+    spec = yaml.safe_load((ROOT / "slo" / "checkout-api.yml").read_text())
+    (availability,) = [s for s in spec["slos"] if s["name"] == "requests-availability"]
+    error_query = " ".join(availability["sli"]["events"]["error_query"].split())
+    # Bracketed, so Sloth's division can't bind to the "or".
+    assert error_query.startswith("(") and error_query.endswith("or vector(0))")
+
+
+def test_scrapes_and_chaos_calls_are_not_counted_as_traffic(client):
+    client.get("/products")
+    client.post("/_chaos", json={"error_share": 0.0})
+    client.delete("/_chaos")
+    client.get("/metrics")
+    text = client.get("/metrics").text
+    assert 'http_route="/products"' in text
+    assert 'http_route="/_chaos"' not in text
+    assert 'http_route="/metrics"' not in text

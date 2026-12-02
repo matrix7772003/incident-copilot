@@ -168,6 +168,36 @@ def _from_model(alert: Alert, runbook: Runbook | None, fields: dict[str, Any]) -
     )
 
 
+PAGE_STYLE = """
+:root { color-scheme: dark; --bg: #111217; --card: #181b1f; --line: #2c3039; --text: #e6e7ea;
+  --muted: #9da3ad; --page: #f2495c; --ticket: #ff9830; --ai: #5794f2; --rule: #8e8e8e; }
+* { box-sizing: border-box; }
+body { margin: 0; padding: 24px 16px; background: var(--bg); color: var(--text);
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 920px; margin: 0 auto; }
+h1 { font-size: 20px; font-weight: 600; margin: 0 0 16px; }
+article { background: var(--card); border: 1px solid var(--line); border-radius: 8px;
+  padding: 16px 20px; margin-bottom: 16px; border-left: 4px solid var(--ticket); }
+article:has(h2.page) { border-left-color: var(--page); }
+h2 { font-size: 17px; margin: 0 0 8px; }
+h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted);
+  margin: 16px 0 6px; }
+.headline { font-size: 16px; font-weight: 600; margin: 0 0 10px; }
+dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 0; }
+dt { color: var(--muted); }
+dd { margin: 0; }
+ul, ol { margin: 0; padding-left: 20px; }
+li { margin: 2px 0; overflow-wrap: anywhere; }
+footer { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin-top: 14px;
+  padding-top: 12px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+.badge { padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600;
+  color: #fff; background: var(--rule); }
+.badge.ai { background: var(--ai); }
+code { font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; }
+.empty { color: var(--muted); }
+"""
+
+
 def render_page(summaries: list[Summary]) -> str:
     def e(text: str) -> str:
         return html.escape(text, quote=True)
@@ -176,18 +206,26 @@ def render_page(summaries: list[Summary]) -> str:
     for s in summaries:
         evidence = "".join(f"<li>{e(item)}</li>" for item in s.evidence)
         checks = "".join(f"<li>{e(item)}</li>" for item in s.next_checks)
+        badge_class = "ai" if s.source == "ai" else "rule"
+        badge_text = "AI-drafted" if s.source == "ai" else "Rule-based"
+        confidence = f"<dt>Confidence</dt><dd>{e(s.confidence)}</dd>" if s.confidence else ""
+        # The h2's severity class colours the card edge via :has(); <article> stays plain.
         cards.append(
-            f"<article><h2>[{e(s.severity.upper())}] {e(s.alert)}</h2>"
-            f"<p><strong>{e(s.headline)}</strong></p>"
-            f"<p>Impact: {e(s.impact)}</p><p>Likely cause: {e(s.likely_cause)}</p>"
+            f"<article><h2 class='{e(s.severity)}'>[{e(s.severity.upper())}] {e(s.alert)}</h2>"
+            f"<p class='headline'>{e(s.headline)}</p>"
+            f"<dl><dt>Impact</dt><dd>{e(s.impact)}</dd>"
+            f"<dt>Likely cause</dt><dd>{e(s.likely_cause)}</dd>{confidence}</dl>"
             f"<h3>Evidence</h3><ul>{evidence}</ul><h3>Next checks</h3><ol>{checks}</ol>"
-            f"<p>Runbook: {e(s.runbook) or 'none'}</p><p><em>{e(s.label)}</em></p></article>"
+            f"<footer><span class='badge {badge_class}'>{badge_text}</span>"
+            f"<span>Runbook: {e(s.runbook) or 'none'}</span><span>{e(s.label)}</span></footer>"
+            "</article>"
         )
-    body = "".join(cards) or "<p>No alerts triaged yet.</p>"
+    body = "".join(cards) or "<p class='empty'>No alerts triaged yet.</p>"
     return (
-        "<!doctype html><html><head><meta charset='utf-8'><title>Triage</title>"
-        "<meta name='viewport' content='width=device-width, initial-scale=1'></head>"
-        f"<body><h1>Recent triage summaries</h1>{body}</body></html>"
+        "<!doctype html><html lang='en'><head><meta charset='utf-8'><title>Triage</title>"
+        "<meta name='viewport' content='width=device-width, initial-scale=1'>"
+        f"<style>{PAGE_STYLE}</style></head>"
+        f"<body><main><h1>Recent triage summaries</h1>{body}</main></body></html>"
     )
 
 

@@ -95,6 +95,13 @@ wait_for "Grafana up" 120 curl -fsS http://127.0.0.1:3000/api/health
 step "Letting healthy traffic build up for 60 s"
 sleep 60
 
+step "Checking both SLOs report while healthy"
+both_slos() {
+  prom_query 'count(slo:current_burn_rate:ratio{sloth_service="checkout-api"})' |
+    python3 -c 'import json,sys; r=json.load(sys.stdin)["data"]["result"]; sys.exit(0 if r and r[0]["value"][1]=="2" else 1)'
+}
+wait_for "availability and latency SLOs both have data before any error" 60 both_slos
+
 step "Breaking it: errors scenario"
 make break-it SCENARIO=errors
 
