@@ -95,9 +95,10 @@ def main() -> None:
         browser = playwright.chromium.launch()
         page = browser.new_page(viewport=VIEWPORT, color_scheme="dark")
 
-        def shoot(name: str, url: str, text: str, settle: float = 6) -> None:
-            page.goto(url, wait_until="networkidle")
-            time.sleep(settle)  # let panels finish drawing
+        def shoot(name: str, url: str, text: str, settle: float = 8) -> None:
+            # Not "networkidle": Prometheus and Grafana keep polling, so they never go idle.
+            page.goto(url, wait_until="load", timeout=60_000)
+            time.sleep(settle)  # let panels and tables finish drawing
             page.screenshot(path=out / f"{name}.png")
             frames.append((name, text))
             print(f"captured {name}", flush=True)
