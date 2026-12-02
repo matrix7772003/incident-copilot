@@ -56,6 +56,16 @@ class Metrics:
         self.model_tokens = Counter(
             "triage_model_tokens", "Model tokens used", ["kind"], registry=self.registry
         )
+        # Export every known label value at 0 from the start, so dashboards and rate()
+        # see a series before the first event instead of "No data".
+        for status in ("firing", "resolved"):
+            self.alerts.labels(status=status)
+        for source in ("ai", "rule-based"):
+            self.summaries.labels(source=source)
+        for outcome in ("ok", "no_key", "timeout", "capped", "refused", "error"):
+            self.model_calls.labels(outcome=outcome)
+        for kind in ("input", "output"):
+            self.model_tokens.labels(kind=kind)
 
 
 class Triager:

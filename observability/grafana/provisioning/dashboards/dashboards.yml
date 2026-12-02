@@ -1,0 +1,11 @@
+apiVersion: 1
+
+# Dashboards are code: loaded from the repository, not editable in the UI.
+providers:
+  - name: incident-copilot
+    folder: incident-copilot
+    type: file
+    disableDeletion: true
+    allowUiUpdates: false
+    options:
+      path: /etc/grafana/dashboards

@@ -93,3 +93,16 @@ def test_health_and_empty_page(backends):
 def test_rejects_malformed_payload(backends):
     with make_client(backends) as client:
         assert client.post("/alertmanager", json={"alerts": "nope"}).status_code == 422
+
+
+def test_metrics_exist_at_zero_before_any_alert(backends):
+    """Dashboards need series from the start, not after the first event."""
+    with make_client(backends) as client:
+        metrics = client.get("/metrics").text
+    for line in (
+        'triage_alerts_total{status="firing"} 0.0',
+        'triage_summaries_total{source="ai"} 0.0',
+        'triage_model_calls_total{outcome="timeout"} 0.0',
+        'triage_model_tokens_total{kind="output"} 0.0',
+    ):
+        assert line in metrics

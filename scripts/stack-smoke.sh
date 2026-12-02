@@ -124,6 +124,9 @@ wait_for "checkout-api logs in Loki" 60 loki_has '{service_name="checkout-api"}'
 wait_for "error logs match the runbook query" 60 \
   loki_has '{service_name="checkout-api"} | json | level="error"'
 
+step "Checking every dashboard panel has data"
+python3 scripts/check_dashboards.py
+
 step "Triage summary as posted"
 curl -fsS "$TRIAGE/" | sed -e 's/<[^>]*>/\n/g' | sed -e '/^[[:space:]]*$/d' | head -40
 
