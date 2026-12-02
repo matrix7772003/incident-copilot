@@ -1,6 +1,6 @@
 from triage import fallback
 from triage.context import Evidence, QueryResult
-from triage.runbooks import Query
+from triage.runbooks import Query, load_all
 
 
 def test_builds_summary_from_evidence(payload, runbooks):
@@ -23,7 +23,30 @@ def test_builds_summary_from_evidence(payload, runbooks):
     assert "Broken: query failed (boom)" in summary.evidence
     assert "log x2: timeout" in summary.evidence
     assert summary.next_checks == runbook.check_titles[:3]
-    assert summary.runbook.endswith("checkout-api-availability.md")
+    assert summary.runbook == "runbooks/checkout-api-availability.md"
+
+
+def test_runbook_link_is_the_repository_path_wherever_it_is_mounted(payload, runbooks, tmp_path):
+    source = runbooks["CheckoutApiHighErrorRate"].path
+    mounted = tmp_path / "srv" / "runbooks"
+    mounted.mkdir(parents=True)
+    (mounted / source.name).write_text(source.read_text())
+    runbook = load_all(mounted)["CheckoutApiHighErrorRate"]
+    summary = fallback.build(payload.alerts[0], runbook, Evidence(), "no API key")
+    assert summary.runbook == "runbooks/checkout-api-availability.md"
+
+
+def test_repeated_json_log_lines_are_counted_once(payload):
+    log = Query(language="logql", check="Logs", text="l")
+    lines = [
+        f'{{"ts": "2026-12-02T04:47:2{i}Z", "level": "error", "msg": "payment provider timeout",'
+        f' "route": "/products", "status": 500, "duration_ms": 0.{i}}}'
+        for i in range(5)
+    ]
+    evidence = Evidence(results=[QueryResult(query=log, lines=lines)])
+    summary = fallback.build(payload.alerts[0], None, evidence, "no API key")
+    log_items = [item for item in summary.evidence if item.startswith("log ")]
+    assert log_items == ["log x5: payment provider timeout on /products (status 500)"]
     assert "no API key" in summary.label
 
 

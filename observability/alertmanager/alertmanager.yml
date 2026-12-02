@@ -5,6 +5,18 @@ route:
   group_wait: 10s
   group_interval: 1m
   repeat_interval: 1h
+  routes:
+    # Tickets aren't urgent. Waiting also lets a page alert for the same SLO, which can
+    # fire one evaluation later, arrive and hold the ticket back (inhibit_rules below).
+    - matchers: ['severity="ticket"']
+      group_wait: 2m
+
+# One incident, one summary: while the fast-burn page alert is firing, hold back the
+# slow-burn ticket alert for the same SLO (docs/adr/0002).
+inhibit_rules:
+  - source_matchers: ['severity="page"']
+    target_matchers: ['severity="ticket"']
+    equal: [alertname, sloth_service, sloth_slo]
 
 receivers:
   - name: triage

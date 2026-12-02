@@ -36,7 +36,14 @@ def test_log_lines_are_redacted_and_ranked(backends, runbooks):
     assert "10.1.2.3" not in joined
     assert "not-a-real-value" not in joined
     top_line, count = evidence.top_log_lines(1)[0]
-    assert "payment provider timeout" in top_line and count == 2
+    assert top_line == "payment provider timeout on /checkout" and count == 2
+
+
+def test_log_event_keeps_unstructured_lines():
+    assert context.log_event("plain text line") == "plain text line"
+    assert context.log_event('["a list"]') == '["a list"]'
+    assert context.log_event('{"no": "message"}') == '{"no": "message"}'
+    assert context.log_event('{"message": "boom", "path": "/x"}') == "boom on /x"
 
 
 def test_backend_failures_are_recorded_not_raised(runbooks):

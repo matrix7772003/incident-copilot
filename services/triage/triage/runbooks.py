@@ -37,6 +37,11 @@ class Runbook:
     queries: list[Query] = field(default_factory=list)
 
     @property
+    def link(self) -> str:
+        """Path as it appears in the repository, wherever the runbooks are mounted."""
+        return f"runbooks/{self.path.name}"
+
+    @property
     def check_titles(self) -> list[str]:
         titles = []
         for line in self.sections["Checks"].splitlines():

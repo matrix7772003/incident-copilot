@@ -103,7 +103,21 @@ wait_for "$ALERT firing in Prometheus" 480 alert_firing
 
 step "Waiting for the triage summary"
 wait_for "triage page shows $ALERT" 180 triage_posted
+
+step "Checking one incident gives one summary (ticket alert held back by the page alert)"
+sleep 150 # past the ticket route's 2 m group_wait, so a ticket would have arrived by now
 curl -fsS "$TRIAGE/metrics" | grep '^triage_summaries_total' || true
+page=$(curl -fsS "$TRIAGE/")
+if grep -q '\[TICKET\]' <<<"$page"; then
+  echo "A ticket summary was posted while the page alert was firing"
+  exit 1
+fi
+summaries=$(grep -o '<article>' <<<"$page" | wc -l)
+[ "$summaries" -eq 1 ] || { echo "Expected 1 summary, found $summaries"; exit 1; }
+echo "ok: exactly one summary"
+grep -q 'Runbook: runbooks/checkout-api-availability.md' <<<"$page" ||
+  { echo "Runbook link is not the repository path"; exit 1; }
+echo "ok: runbook link is the repository path"
 
 step "Checking the logs the runbooks query"
 wait_for "checkout-api logs in Loki" 60 loki_has '{service_name="checkout-api"}'
@@ -116,4 +130,4 @@ curl -fsS "$TRIAGE/" | sed -e 's/<[^>]*>/\n/g' | sed -e '/^[[:space:]]*$/d' | he
 step "Resetting"
 make reset
 
-step "PASSED: rules loaded, alert fired, triage posted, logs queryable"
+step "PASSED: rules loaded, alert fired, one triage summary posted, logs queryable"

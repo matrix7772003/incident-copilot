@@ -50,6 +50,6 @@ def build(alert: Alert, runbook: Runbook | None, evidence: Evidence, reason: str
         likely_cause="Not assessed: the rule-based summary does not infer causes.",
         evidence=items,
         next_checks=next_checks,
-        runbook=str(runbook.path) if runbook else "",
+        runbook=runbook.link if runbook else "",
         fallback_reason=reason,
     )

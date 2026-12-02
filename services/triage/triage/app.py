@@ -154,7 +154,7 @@ def _from_model(alert: Alert, runbook: Runbook | None, fields: dict[str, Any]) -
         evidence=text_list(fields["evidence"], 5),
         next_checks=text_list(fields["next_checks"], 3),
         confidence=str(fields["confidence"]),
-        runbook=str(runbook.path) if runbook else "",
+        runbook=runbook.link if runbook else "",
     )
 
 

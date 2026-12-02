@@ -4,6 +4,7 @@ Query failures are recorded as evidence, never raised: a missing metric or an
 unreachable Loki must not stop the summary from going out.
 """
 
+import json
 import time
 from collections import Counter
 from dataclasses import dataclass, field
@@ -38,8 +39,34 @@ class Evidence:
         return [r for r in self.results if r.query.language == "logql"]
 
     def top_log_lines(self, n: int = 5) -> list[tuple[str, int]]:
-        counts = Counter(line for r in self.logs for line in r.lines)
+        """Most frequent log events, grouped by message so timestamps don't split them."""
+        counts = Counter(log_event(line) for r in self.logs for line in r.lines)
         return counts.most_common(n)
+
+
+def log_event(line: str) -> str:
+    """What a log line says, without the parts that differ on every repeat.
+
+    For a JSON line with a message: "<message> on <route> (status <status>)", with the
+    route and status only when present. Any other line is returned as it is.
+    """
+    try:
+        record = json.loads(line)
+    except ValueError:
+        return line
+    if not isinstance(record, dict):
+        return line
+    message = record.get("msg") or record.get("message")
+    if not message:
+        return line
+    text = str(message)
+    route = record.get("route") or record.get("path")
+    if route:
+        text += f" on {route}"
+    status = record.get("status")
+    if status is not None:
+        text += f" (status {status})"
+    return text
 
 
 async def prometheus_query(client: httpx2.AsyncClient, base_url: str, query: Query) -> QueryResult:
