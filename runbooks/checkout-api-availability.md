@@ -26,7 +26,7 @@ More than the allowed 0.1% of `checkout-api` requests are returning 5xx. Users s
 
    Above 0.001 means the SLO is being missed right now.
 
-2. **Did something just change?** A deploy or config change in the 30 minutes before the burn started is the most likely cause. Check the deploy markers on the dashboard and the service version label.
+2. **Did something just change?** A deploy or config change in the 30 minutes before the burn started is the most likely cause. Check the deploy and config history for checkout-api. (This demo has no deploy pipeline, so here the only change is a `make break-it` scenario.)
 
 3. **Which routes and status codes?** One route failing points at a code path; all routes failing points at a dependency or the platform.
 

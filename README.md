@@ -36,6 +36,7 @@ Within about a minute of `make break-it`, `CheckoutApiHighErrorRate` fires and t
 | 9093 | Alertmanager |
 | 8080 | Triage service: latest summaries |
 | 8000 | checkout-api |
+| 3100 | Loki (logs API; browse logs in Grafana Explore) |
 
 For AI-drafted summaries, copy `.env.example` to `.env` and set `ANTHROPIC_API_KEY`. Spending is capped at $0.50 per incident and $5 a day by default. Slack and Discord webhooks are optional.
 

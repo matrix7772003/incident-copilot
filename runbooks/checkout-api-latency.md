@@ -28,7 +28,7 @@ More than the allowed 1% of `checkout-api` requests are taking longer than 300 m
 
    Above 0.01 means the SLO is being missed right now.
 
-2. **Did something just change?** A deploy or config change in the 30 minutes before the burn started is the most likely cause. Check the deploy markers on the dashboard.
+2. **Did something just change?** A deploy or config change in the 30 minutes before the burn started is the most likely cause. Check the deploy and config history for checkout-api. (This demo has no deploy pipeline, so here the only change is a `make break-it` scenario.)
 
 3. **Which routes are slow?** p95 per route:
 
@@ -75,4 +75,4 @@ After mitigation, the page alert clears once the short window recovers. Keep the
 
 ## In this demo
 
-`make break-it SCENARIO=latency` adds a delay to a share of `checkout-api` requests. Check 3 shows the affected route, and mitigation is `make reset`.
+`make break-it SCENARIO=latency` adds a delay to every `checkout-api` request. Check 3 shows the affected route, and mitigation is `make reset`.
