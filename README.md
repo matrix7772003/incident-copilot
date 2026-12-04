@@ -6,8 +6,8 @@ An SRE reference stack where SLO burn-rate alerts arrive with an AI-drafted tria
 
 ![Healthy, then broken: the burn-rate alert fires and a triage summary is posted](docs/img/demo.gif)
 
-[![CI](https://github.com/matrix7772003/incident-copilot/actions/workflows/ci.yml/badge.svg)](https://github.com/matrix7772003/incident-copilot/actions/workflows/ci.yml)
-[![Stack](https://github.com/matrix7772003/incident-copilot/actions/workflows/stack.yml/badge.svg)](https://github.com/matrix7772003/incident-copilot/actions/workflows/stack.yml)
+[![CI](https://github.com/mrandersonso/incident-copilot/actions/workflows/ci.yml/badge.svg)](https://github.com/mrandersonso/incident-copilot/actions/workflows/ci.yml)
+[![Stack](https://github.com/mrandersonso/incident-copilot/actions/workflows/stack.yml/badge.svg)](https://github.com/mrandersonso/incident-copilot/actions/workflows/stack.yml)
 
 ## What it shows
 
